@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  sales-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sales-analyzer
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      # Montar dados locais (opcional)
+      - ./data:/app/data:ro
+      # Persistir logs
+      - ./logs:/app/logs
+      # Persistir gráficos gerados
+      - ./charts:/app/charts
+    ports:
+      # Porta para versão web (se implementada)
+      - "8000:8000"
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    command: ["python", "main.py", "run"]
+    
+  # Serviço opcional para desenvolvimento
+  sales-analyzer-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sales-analyzer-dev
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
+      - LOG_LEVEL=DEBUG
+    volumes:
+      # Montar código para desenvolvimento
+      - .:/app
+    ports:
+      - "8001:8000"
+    stdin_open: true
+    tty: true
+    command: ["python", "main.py", "run"]
+    profiles:
+      - dev
+
+networks:
+  default:
+    name: sales-analyzer-network
+
