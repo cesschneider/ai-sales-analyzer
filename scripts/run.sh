@@ -14,14 +14,16 @@ if ! command -v docker &> /dev/null; then
 fi
 
 # Verificar se imagem existe
-if ! docker image inspect sales-analyzer:latest &> /dev/null; then
+if ! sudo docker image inspect sales-analyzer:latest &> /dev/null; then
     echo "📦 Imagem não encontrada. Executando build..."
     ./scripts/build.sh
 fi
 
-# Executar container
-docker run -it --rm \
+# Executar container com network host para evitar problemas de rede
+echo "📡 Usando network host para evitar problemas de rede..."
+sudo docker run -it --rm \
     --name sales-analyzer-run \
+    --network=host \
     -v "$(pwd)/data:/app/data:ro" \
     -v "$(pwd)/logs:/app/logs" \
     -v "$(pwd)/charts:/app/charts" \

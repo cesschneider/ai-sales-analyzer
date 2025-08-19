@@ -11,8 +11,9 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-# Build da imagem
-docker build -t sales-analyzer:latest .
+# Build da imagem com network host para evitar problemas de iptables
+echo "📡 Usando network host para evitar problemas de rede..."
+sudo docker build --network=host -t sales-analyzer:latest .
 
 echo "✅ Build concluído com sucesso!"
 echo "Para executar: ./scripts/run.sh"

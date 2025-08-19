@@ -1,50 +1,39 @@
-# Multi-stage Dockerfile para Sales Analyzer
-# Estágio 1: Build e dependências
-FROM python:3.11-slim 
+# Dockerfile simplificado para Sales Analyzer
+FROM python:3.11-slim
 
 # Definir variáveis de ambiente
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PATH="/root/.local/bin:$PATH"
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Instalar dependências mínimas do sistema
-RUN apt-get update && apt-get install -y \
-    curl \
-    && rm -rf /var/lib/apt/lists/* \
-    && apt-get clean
+# Definir diretório de trabalho
+WORKDIR /app
 
-# Criar usuário não-root para segurança
-RUN useradd --create-home --shell /bin/bash app
-
+# Copiar requirements primeiro para aproveitar cache do Docker
 COPY requirements.txt .
-RUN pip install --user -r requirements.txt
+
+# Instalar dependências Python (sem dependências do sistema para evitar problemas de rede)
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar código da aplicação
+COPY . .
 
 # Criar diretórios necessários
-WORKDIR /app
-RUN mkdir -p data logs charts config && \
-    chown -R app:app /app
-
-COPY --chown=app:app . .
-
-# Mudar para usuário não-root
-USER app
-
-# Definir PATH para incluir binários locais do usuário
-ENV PATH="/home/app/.local/bin:$PATH"
+RUN mkdir -p logs charts
 
 # Expor porta (se necessário para versão web)
 EXPOSE 8000
 
-# Health check
+# Health check simples
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import sys; sys.exit(0)"
 
 # Comando padrão
-CMD ["python", "main.py", "run", "--no-interactive"]
+CMD ["python", "main.py", "run"]
 
 # Labels para metadata
-LABEL maintainer="Cesar Schneider" \
+LABEL maintainer="AI Engineer Challenge" \
       version="1.0.0" \
-      description="Sales Analyzer - Analisador de Dados com Agentes de IA" \
-      org.opencontainers.image.source="https://github.com/cesschneider/ai-sales-analyzer"
+      description="Sales Analyzer - Analisador de Dados com Agentes de IA"
 

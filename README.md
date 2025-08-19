@@ -203,25 +203,44 @@ A aplicação gera automaticamente gráficos interativos:
 
 Gráficos são salvos em `charts/` no formato HTML interativo.
 
-## 🐳 Docker
+#### Docker
 
 ### Build Local
 
 ```bash
+# Build padrão (pode falhar em ambientes sandbox)
 docker build -t sales-analyzer .
+
+# Build com correção para ambientes restritivos
+docker build --network=host -t sales-analyzer .
 ```
 
 ### Execução
 
 ```bash
-export OPENAI_API_KEY=your_key_here
-docker run -it --rm \
+# Execução padrão (pode falhar em ambientes sandbox)
+docker run -it --rm sales-analyzer
+
+# Execução com correção para ambientes restritivos
+docker run -it --rm --network=host \
   -v $(pwd)/data:/app/data:ro \
   -v $(pwd)/logs:/app/logs \
   -v $(pwd)/charts:/app/charts \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
+  -e OPENAI_API_KEY="your-key-here" \
   sales-analyzer
 ```
+
+### Scripts Automatizados
+
+```bash
+# Build automatizado com correções
+./scripts/build.sh
+
+# Execução automatizada com correções
+./scripts/run.sh
+```
+
+**⚠️ Nota sobre Ambientes Sandbox**: Em ambientes virtualizados/sandbox, pode ser necessário usar `--network=host` devido a limitações de iptables. Os scripts incluídos já aplicam essas correções automaticamente.
 
 ### Docker Compose
 

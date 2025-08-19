@@ -1,0 +1,10 @@
+2025-08-19 19:05:01.964 | INFO     | data_loader:load_data:37 - Carregando dados de data/sales.csv
+2025-08-19 19:05:02.180 | INFO     | data_loader:_process_data:65 - Processando dados...
+2025-08-19 19:05:02.339 | INFO     | data_loader:_process_data:96 - Processamento de dados concluído
+2025-08-19 19:05:02.546 | SUCCESS  | data_loader:load_data:53 - Dados carregados com sucesso: 203,635 registros
+2025-08-19 19:05:02.546 | WARNING  | ai_agent:_setup_agent:44 - OPENAI_API_KEY não encontrada. Usando modo simulado.
+2025-08-19 19:05:02.547 | INFO     | ai_agent:_setup_mock_agent:73 - Configurando agente simulado para demonstração
+2025-08-19 19:05:11.651 | INFO     | ai_agent:ask:86 - Pergunta recebida: Qual produto foi mais vendido?
+2025-08-19 19:05:11.685 | SUCCESS  | ai_agent:ask:116 - Pergunta processada com sucesso
+2025-08-19 19:05:19.686 | INFO     | ai_agent:ask:86 - Pergunta recebida: Qual local teve maior volume de vendas?
+2025-08-19 19:05:19.712 | SUCCESS  | ai_agent:ask:116 - Pergunta processada com sucesso
